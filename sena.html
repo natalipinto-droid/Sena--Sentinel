@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SENA Sentinel</title>
+  <link rel="stylesheet" href="/assents/css/css.css">
+</head>
+<body>
+    
+<!-- ════ TOAST ════ -->
+<div id="toast"></div>
+
+<!-- ════ QR SCANNER OVERLAY ════ -->
+<div id="qr-overlay" class="overlay">
+  <div class="qr-box">
+    <button class="qr-close" onclick="closeQR()">✕</button>
+    <div class="qr-title">Escanear QR</div>
+    <div class="qr-subtitle">Posiciona el código QR en el recuadro</div>
+    <div class="qr-frame">
+      <div class="qr-corner tl"></div><div class="qr-corner tr"></div>
+      <div class="qr-corner bl"></div><div class="qr-corner br"></div>
+      <div class="qr-frame-inner">
+        <div class="qr-grid"></div>
+        <div class="qr-beam"></div>
+      </div>
+    </div>
+    <div class="qr-scanning-text">Escaneando... en espera de código QR</div>
+    <p style="font-size:12px;color:var(--texto-dim);margin-bottom:14px">Simular resultado:</p>
+    <div class="qr-demo-btns">
+      <button class="btn-accion" onclick="showScanResult('verde')" style="background:rgba(57,181,74,.2)">✅ Autorizado</button>
+      <button class="btn-accion" style="background:rgba(255,215,0,.15);border-color:rgba(255,215,0,.4);color:var(--acento)" onclick="showScanResult('amarillo')">⚠️ Revisión</button>
+      <button class="btn-accion rojo" onclick="showScanResult('rojo')">🚫 Denegado</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SCAN RESULT OVERLAY ════ -->
+<div id="result-overlay" class="overlay">
+  <div id="result-box" class="result-box">
+    <span id="result-icon" class="result-icon-big"></span>
+    <div id="result-title" class="result-title"></div>
+    <div id="result-msg" class="result-msg"></div>
+    <div class="result-info" id="result-info"></div>
+    <button class="btn-login" style="margin-top:4px" onclick="closeResult()">Continuar</button>
+  </div>
+</div>
+
+<!-- ════ LOGIN ════ -->
+<div id="login" class="screen active">
+  <div class="login-bg"></div>
+  <div class="login-deco">
+    <div class="sena-logo">SENA<span>.</span></div>
+    <div class="sena-subtitle">Sentinel</div>
+    <div class="deco-lines"><div class="deco-line"></div><div class="deco-line"></div><div class="deco-line"></div></div>
+    <div class="stats-deco">
+      <div class="stat-box"><div class="stat-num">248</div><div class="stat-label">Aprendices</div></div>
+      <div class="stat-box"><div class="stat-num">34</div><div class="stat-label">Instructores</div></div>
+      <div class="stat-box"><div class="stat-num">12</div><div class="stat-label">Aulas</div></div>
+    </div>
+  </div>
+  <div class="login-panel">
+    <div class="login-title">Bienvenido</div>
+    <div class="login-desc">Inicia sesión para acceder al sistema</div>
+    <div class="form-group">
+      <label>Rol</label>
+      <div class="role-selector">
+        <button class="role-btn selected" onclick="selectRole('celador',this)"><span class="role-icon">🛡️</span>Celador</button>
+        <button class="role-btn" onclick="selectRole('admin',this)"><span class="role-icon">⚙️</span>Admin</button>
+        <button class="role-btn" onclick="selectRole('instructor',this)"><span class="role-icon">📚</span>Profe</button>
+      </div>
+    </div>
+    <div class="form-group"><label>Usuario</label><input type="text" id="login-user" placeholder="Ingresa tu usuario"/></div>
+    <div class="form-group"><label>Contraseña</label><input type="password" id="login-pass" placeholder="••••••••"/></div>
+    <div class="remember-row">
+      <label class="remember-check"><input type="checkbox"/> Recordarme</label>
+      <a class="forgot-link" onclick="forgotPassword()">¿Olvidaste tu contraseña?</a>
+    </div>
+    <button class="btn-login" onclick="doLogin()">INICIAR SESIÓN</button>
+    <div class="error-msg" id="error-msg">⚠️ Usuario o contraseña incorrectos.</div>
+    <div class="register-link">¿No tienes cuenta? <a onclick="showScreen('register')">Registrar perfil</a></div>
+  </div>
+</div>
+
+<!-- ════ REGISTER ════ -->
+<div id="register" class="screen" style="background:var(--negro);overflow-y:auto;">
+  <div class="reg-container" style="margin:0 auto;padding:40px 20px;">
+    <div class="reg-header">
+      <div class="reg-back" onclick="showScreen('login')">← Volver al inicio de sesión</div>
+      <div class="reg-title">Registrar Perfil</div>
+      <div class="reg-desc">Completa el formulario para solicitar acceso a SENA Sentinel</div>
+    </div>
+    <div class="reg-card">
+      <div class="form-group">
+        <label>Tipo de perfil</label>
+        <div class="role-selector-4">
+          <button class="role-btn selected" onclick="selectRegRole('aprendiz',this)"><span class="role-icon">🎓</span>Aprendiz</button>
+          <button class="role-btn" onclick="selectRegRole('instructor',this)"><span class="role-icon">📚</span>Instructor</button>
+          <button class="role-btn" onclick="selectRegRole('admin',this)"><span class="role-icon">💼</span>Administrativo</button>
+          <button class="role-btn" onclick="selectRegRole('seguridad',this)"><span class="role-icon">🛡️</span>Seguridad</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Nombres y apellidos</label><input type="text" id="reg-nombre" placeholder="Nombre completo"/></div>
+        <div class="form-field"><label>Correo electrónico</label><input type="email" id="reg-email" placeholder="correo@sena.edu.co"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Número de documento</label><input type="text" id="reg-doc" placeholder="Cédula o TI"/></div>
+        <div class="form-field"><label>Teléfono</label><input type="text" id="reg-tel" placeholder="+57 300 000 0000"/></div>
+      </div>
+      <div class="form-row cond-field aprendiz-field show">
+        <div class="form-field"><label>Número de ficha</label><input type="text" placeholder="Ej: 2758640"/></div>
+        <div class="form-field"><label>Programa de formación</label><select><option value="">Seleccionar...</option><option>Tecnología en Software</option><option>Administración Empresas</option><option>Salud Ocupacional</option><option>Diseño Gráfico</option><option>Contabilidad Empresarial</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Jornada</label><select><option>Mañana (6am – 12pm)</option><option>Tarde (12pm – 6pm)</option><option>Noche (6pm – 10pm)</option><option>Mixta</option></select></div>
+        <div class="form-field cond-field aprendiz-field show"><label>Semestre / Etapa</label><select><option>Etapa Lectiva 1</option><option>Etapa Lectiva 2</option><option>Etapa Lectiva 3</option><option>Etapa Productiva</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>Contraseña</label><input type="password" id="reg-pass" placeholder="Mínimo 8 caracteres"/></div>
+        <div class="form-field"><label>Confirmar contraseña</label><input type="password" id="reg-pass2" placeholder="Repite la contraseña"/></div>
+      </div>
+      <div class="terms-row">
+        <input type="checkbox" id="reg-terms"/>
+        <span>He leído y acepto los <a>términos y condiciones</a> y la <a>política de privacidad</a> de SENA Sentinel — sede Fontibón.</span>
+      </div>
+      <button class="btn-login" onclick="doRegister()">REGISTRAR CUENTA</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ CELADOR ════ -->
+<div id="celador" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">SENA<span>.</span>Sentinel</div>
+      <div class="sidebar-role">🛡️ Celador</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">👮</div>
+      <div><div class="user-info-name">Carlos Mendoza</div><div class="user-info-status">● En línea</div></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Principal</div>
+        <div class="nav-item active" onclick="showTab('cel','cel-inicio',this)"><span class="nav-icon">🏠</span>Inicio</div>
+        <div class="nav-item" onclick="showTab('cel','cel-qr',this)"><span class="nav-icon">📱</span>Escanear QR</div>
+        <div class="nav-item" onclick="showTab('cel','cel-personas',this)"><span class="nav-icon">👥</span>Personas activas <span class="badge" id="cel-personas-badge">12</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Seguridad</div>
+        <div class="nav-item" onclick="showTab('cel','cel-accesos',this)"><span class="nav-icon">🚪</span>Control de Accesos</div>
+        <div class="nav-item" onclick="showTab('cel','cel-historial',this)"><span class="nav-icon">📋</span>Historial</div>
+        <div class="nav-item" onclick="showTab('cel','cel-incidentes',this)"><span class="nav-icon">⚠️</span>Incidentes <span class="badge rojo" id="inc-badge">1</span></div>
+        <div class="nav-item" onclick="showTab('cel','cel-visitantes',this)"><span class="nav-icon">🧾</span>Visitantes</div>
+        <div class="nav-item" onclick="showTab('cel','cel-alertas',this)"><span class="nav-icon">🔔</span>Alertas <span class="badge rojo" id="cel-alert-badge">3</span></div>
+        <div class="nav-item" onclick="showTab('cel','cel-zonas',this)"><span class="nav-icon">🗺️</span>Mapa de Zonas</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Mi cuenta</div>
+        <div class="nav-item" onclick="showTab('cel','cel-perfil',this)"><span class="nav-icon">👤</span>Mi Perfil</div>
+        <div class="nav-item" onclick="showTab('cel','cel-config',this)"><span class="nav-icon">⚙️</span>Configuración</div>
+      </div>
+    </div>
+    <div class="sidebar-footer"><button class="btn-logout" onclick="logout()">🔓 Cerrar Sesión</button></div>
+  </div>
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="page-title" id="cel-page-title">Panel de Celador</div>
+      <div class="top-actions">
+        <div class="top-clock" id="cel-clock">--:--:--</div>
+        <div class="top-icon-btn" title="Alertas" onclick="showTab('cel','cel-alertas',document.querySelector('#celador .nav-item:nth-child(1)'))">🔔<div class="notif-dot" id="cel-notif-dot"></div></div>
+      </div>
+    </div>
+    <div class="content-area">
+
+      <!-- INICIO -->
+      <div id="cel-inicio" class="tab-panel active">
+        <div class="alert-banner">
+          <span style="font-size:20px">🚨</span>
+          <div style="flex:1"><strong style="color:#ff8888">Alerta activa:</strong> <span style="color:var(--texto-dim)"> Acceso no autorizado detectado en Puerta Norte — Hace 5 min.</span></div>
+          <button class="btn-accion rojo" onclick="showTab('cel','cel-alertas',null);toast('Mostrando alertas activas','warn')">Ver</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-icon">🚶</div><div class="stat-card-value" id="cel-personas-count">12</div><div class="stat-card-label">Personas en sede</div><div class="stat-card-change">↑ 4 en la última hora</div></div>
+          <div class="stat-card"><div class="stat-card-icon">🔄</div><div class="stat-card-value">3</div><div class="stat-card-label">Rondas pendientes</div></div>
+          <div class="stat-card"><div class="stat-card-icon">🚪</div><div class="stat-card-value">8</div><div class="stat-card-label">Puertas monitoreadas</div></div>
+          <div class="stat-card"><div class="stat-card-icon">⚠️</div><div class="stat-card-value" id="inc-count">1</div><div class="stat-card-label">Incidente activo</div></div>
+        </div>
+        <div class="qr-panel-trigger" onclick="openQR()">
+          <span class="qr-panel-icon">📱</span>
+          <div class="qr-panel-text">Escanear Código QR</div>
+          <div class="qr-panel-sub">Toca para abrir el escáner de acceso</div>
+        </div>
+        <div class="section-heading">Actividad Reciente</div>
+        <div class="table-card">
+          <div class="activity-list" id="cel-activity">
+            <div class="activity-item"><div class="activity-dot rojo"></div><div class="activity-text">Acceso no autorizado — Puerta Norte</div><div class="activity-time">Hace 5 min</div></div>
+            <div class="activity-item"><div class="activity-dot verde"></div><div class="activity-text">Ronda completada — Bloque A</div><div class="activity-time">Hace 22 min</div></div>
+            <div class="activity-item"><div class="activity-dot azul"></div><div class="activity-text">Visitante registrado — Juan Pérez (recepción)</div><div class="activity-time">Hace 35 min</div></div>
+            <div class="activity-item"><div class="activity-dot verde"></div><div class="activity-text">Apertura autorizada — Puerta Principal</div><div class="activity-time">Hace 1 h</div></div>
+            <div class="activity-item"><div class="activity-dot amarillo"></div><div class="activity-text">Cámara 4 sin señal — Parqueadero</div><div class="activity-time">Hace 2 h</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR -->
+      <div id="cel-qr" class="tab-panel">
+        <div class="section-heading">Escanear Código QR</div>
+        <div class="qr-panel-trigger" onclick="openQR()">
+          <span class="qr-panel-icon">📷</span>
+          <div class="qr-panel-text">Abrir Escáner QR</div>
+          <div class="qr-panel-sub">Toca para iniciar el escaneo de acceso</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">📊 Escaneos recientes de hoy</div>
+          <table><thead><tr><th>Nombre</th><th>Hora</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td>Luis Herrera</td><td>07:12</td><td><span class="status-pill verde">Autorizado</span></td></tr>
+            <tr><td>Desconocido</td><td>08:45</td><td><span class="status-pill rojo">Denegado</span></td></tr>
+            <tr><td>Valentina Rueda</td><td>09:01</td><td><span class="status-pill verde">Autorizado</span></td></tr>
+            <tr><td>Pedro Silva</td><td>09:30</td><td><span class="status-pill amarillo">Revisión</span></td></tr>
+            <tr><td>Diana Pinto</td><td>10:15</td><td><span class="status-pill verde">Autorizado</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- PERSONAS ACTIVAS -->
+      <div id="cel-personas" class="tab-panel">
+        <div class="section-heading">Personas Activas en la Sede</div>
+        <div class="live-badge"><span class="live-dot"></span> EN VIVO — <span id="cel-live-count">12</span> personas dentro</div>
+        <div class="persona-grid" id="cel-persona-grid"></div>
+      </div>
+
+
+
+      <!-- ACCESOS -->
+      <div id="cel-accesos" class="tab-panel">
+        <div class="section-heading">Control de Accesos</div>
+        <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+          <div class="stat-card"><div class="stat-card-icon">🟢</div><div class="stat-card-value">6</div><div class="stat-card-label">Puertas abiertas</div></div>
+          <div class="stat-card"><div class="stat-card-icon">🔴</div><div class="stat-card-value">2</div><div class="stat-card-label">Puertas cerradas</div></div>
+          <div class="stat-card"><div class="stat-card-icon">📋</div><div class="stat-card-value">89</div><div class="stat-card-label">Registros hoy</div></div>
+          <div class="stat-card"><div class="stat-card-icon">❌</div><div class="stat-card-value">3</div><div class="stat-card-label">Accesos denegados</div></div>
+        </div>
+        <div class="table-card">
+          <div class="table-card-header"><div class="table-card-title">Registro de Accesos</div><button class="btn-accion" onclick="openQR()">📱 Escanear QR</button></div>
+          <table><thead><tr><th>Nombre</th><th>Tipo</th><th>Puerta</th><th>Hora</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td>Ana García</td><td>Instructora</td><td>Principal</td><td>07:12</td><td><span class="status-pill verde">Autorizado</span></td><td><button class="btn-accion" onclick="toast('Ver detalle: Ana García — entrada autorizada 07:12','info')">Ver</button></td></tr>
+            <tr><td>Desconocido</td><td>—</td><td>Puerta Norte</td><td>08:45</td><td><span class="status-pill rojo">Denegado</span></td><td><button class="btn-accion rojo" onclick="showScanResult('rojo')">🚨 Ver</button></td></tr>
+            <tr><td>Luis Herrera</td><td>Aprendiz</td><td>Bloque A</td><td>09:01</td><td><span class="status-pill verde">Autorizado</span></td><td><button class="btn-accion" onclick="toast('Ver detalle: Luis Herrera','info')">Ver</button></td></tr>
+            <tr><td>Pedro Silva</td><td>Visitante</td><td>Recepción</td><td>10:30</td><td><span class="status-pill azul">Registrado</span></td><td><button class="btn-accion azul" onclick="toast('Visitante Pedro Silva — activo en sede','info')">Ver</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div id="cel-historial" class="tab-panel">
+        <div class="section-heading">Historial de Accesos</div>
+        <div class="hist-filter">
+          <input type="date" value="2026-05-22"/>
+          <select><option>Todos los roles</option><option>Aprendiz</option><option>Instructor</option><option>Visitante</option><option>Administrativo</option></select>
+          <select><option>Todos los estados</option><option>Autorizado</option><option>Denegado</option><option>Revisión</option></select>
+          <button class="btn-accion" onclick="toast('Filtros aplicados ✓')">Filtrar</button>
+          <button class="btn-accion azul" onclick="toast('Exportando historial en PDF...','info')">📥 Exportar PDF</button>
+        </div>
+        <div class="table-card">
+          <table><thead><tr><th>Nombre</th><th>Rol</th><th>Entrada</th><th>Salida</th><th>Puerta</th><th>Alerta</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>Ana García</td><td>Instructora</td><td>07:12</td><td>18:05</td><td>Principal</td><td>—</td><td><span class="status-pill verde">Autorizado</span></td></tr>
+            <tr><td>Luis Herrera</td><td>Aprendiz</td><td>07:00</td><td>15:30</td><td>Bloque A</td><td>—</td><td><span class="status-pill verde">Autorizado</span></td></tr>
+            <tr><td>Desconocido</td><td>—</td><td>08:45</td><td>—</td><td>Norte</td><td>⚠️ Sin doc.</td><td><span class="status-pill rojo">Denegado</span></td></tr>
+            <tr><td>Valentina Rueda</td><td>Aprendiz</td><td>09:01</td><td>15:00</td><td>Principal</td><td>—</td><td><span class="status-pill verde">Autorizado</span></td></tr>
+            <tr><td>Pedro Silva</td><td>Visitante</td><td>10:30</td><td>—</td><td>Recepción</td><td>—</td><td><span class="status-pill azul">Dentro</span></td></tr>
+            <tr><td>Andrés Torres</td><td>Aprendiz</td><td>11:20</td><td>15:45</td><td>Bloque B</td><td>⚠️ Tardanza</td><td><span class="status-pill amarillo">Revisión</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- INCIDENTES -->
+      <div id="cel-incidentes" class="tab-panel">
+        <div class="section-heading">Incidentes</div>
+        <div class="alert-banner" id="inc-banner">
+          <span style="font-size:20px">🚨</span>
+          <div style="flex:1"><strong style="color:#ff8888">Incidente abierto:</strong> <span style="font-size:13px">Acceso no autorizado — Puerta Norte</span></div>
+          <button class="btn-accion rojo" onclick="atenderIncidente()">Atender</button>
+        </div>
+        <div class="table-card">
+          <div class="table-card-header"><div class="table-card-title">Historial de Incidentes</div><button class="btn-accion" onclick="reportarIncidente()">+ Reportar</button></div>
+          <table><thead><tr><th>#</th><th>Descripción</th><th>Zona</th><th>Fecha</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="inc-table">
+            <tr id="inc-042"><td>#042</td><td>Acceso no autorizado</td><td>Puerta Norte</td><td>Hoy 08:45</td><td><span class="status-pill rojo">Abierto</span></td><td><button class="btn-accion rojo" onclick="atenderIncidente()">Atender</button></td></tr>
+            <tr><td>#041</td><td>Daño en cámara</td><td>Parqueadero</td><td>Ayer</td><td><span class="status-pill amarillo">En revisión</span></td><td><button class="btn-accion" onclick="toast('Incidente #041 en revisión','warn')">Ver</button></td></tr>
+            <tr><td>#040</td><td>Pelea entre aprendices</td><td>Cafetería</td><td>Lun.</td><td><span class="status-pill verde">Cerrado</span></td><td><button class="btn-accion" onclick="toast('Incidente #040 cerrado','info')">Ver</button></td></tr>
+            <tr><td>#039</td><td>Objeto sospechoso</td><td>Bloque B</td><td>Vie.</td><td><span class="status-pill verde">Cerrado</span></td><td><button class="btn-accion" onclick="toast('Incidente #039 cerrado','info')">Ver</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- VISITANTES -->
+      <div id="cel-visitantes" class="tab-panel">
+        <div class="section-heading">Registro de Visitantes</div>
+        <div class="info-card">
+          <div class="info-card-title">Registrar nuevo visitante</div>
+          <div class="form-row">
+            <div class="form-field"><label>Nombre completo</label><input type="text" id="vis-nombre" placeholder="Nombre del visitante"/></div>
+            <div class="form-field"><label>Documento</label><input type="text" id="vis-doc" placeholder="Cédula o ID"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label>Persona a visitar</label><input type="text" id="vis-quien" placeholder="Funcionario o instructor"/></div>
+            <div class="form-field"><label>Motivo</label><select id="vis-motivo"><option>Trámite administrativo</option><option>Reunión</option><option>Entrega</option><option>Otro</option></select></div>
+          </div>
+          <button class="btn-accion" onclick="registrarVisitante()">✅ Registrar Ingreso</button>
+        </div>
+        <div class="table-card">
+          <div class="table-card-header"><div class="table-card-title">Visitantes de hoy</div></div>
+          <table><thead><tr><th>Nombre</th><th>Documento</th><th>Visita a</th><th>Entrada</th><th>Salida</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="vis-table">
+            <tr><td>Pedro Silva</td><td>10234567</td><td>Adm. Rectoría</td><td>10:30</td><td>—</td><td><span class="status-pill azul">Dentro</span></td><td><button class="btn-accion" onclick="registrarSalida(this)">Salida</button></td></tr>
+            <tr><td>María Torres</td><td>20987654</td><td>Inst. Ana García</td><td>08:15</td><td>09:00</td><td><span class="status-pill gris">Salió</span></td><td><button class="btn-accion" onclick="toast('Visitante ya registró salida','info')">Ver</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- ALERTAS -->
+      <div id="cel-alertas" class="tab-panel">
+        <div class="section-heading">Centro de Alertas</div>
+        <div id="alertas-list">
+          <div class="alert-card critical" id="alert-1">
+            <span class="alert-card-icon">🚨</span>
+            <div class="alert-card-body">
+              <div class="alert-card-title">Intento de suplantación</div>
+              <div class="alert-card-desc">Se detectó un documento duplicado en Puerta Norte. Persona: desconocida.</div>
+              <div class="alert-card-meta">⏱ Hace 5 min · Puerta Norte</div>
+            </div>
+            <button class="alert-card-dismiss" onclick="dismissAlert('alert-1')" title="Descartar">✕</button>
+          </div>
+          <div class="alert-card warning" id="alert-2">
+            <span class="alert-card-icon">⏰</span>
+            <div class="alert-card-body">
+              <div class="alert-card-title">Acceso fuera de horario</div>
+              <div class="alert-card-desc">Aprendiz Andrés Torres intentó ingresar a las 06:10 (antes del horario permitido).</div>
+              <div class="alert-card-meta">⏱ Hace 2 h · Entrada Principal</div>
+            </div>
+            <button class="alert-card-dismiss" onclick="dismissAlert('alert-2')" title="Descartar">✕</button>
+          </div>
+          <div class="alert-card warning" id="alert-3">
+            <span class="alert-card-icon">📷</span>
+            <div class="alert-card-body">
+              <div class="alert-card-title">Cámara sin señal</div>
+              <div class="alert-card-desc">Cámara #4 del parqueadero lleva 2 horas sin transmitir señal. Revisar conexión.</div>
+              <div class="alert-card-meta">⏱ Hace 2 h · Parqueadero</div>
+            </div>
+            <button class="alert-card-dismiss" onclick="dismissAlert('alert-3')" title="Descartar">✕</button>
+          </div>
+          <div class="alert-card info-a" id="alert-4">
+            <span class="alert-card-icon">🚪</span>
+            <div class="alert-card-body">
+              <div class="alert-card-title">Salida automática procesada</div>
+              <div class="alert-card-desc">El sistema registró la salida automática de 18 aprendices al finalizar la jornada.</div>
+              <div class="alert-card-meta">⏱ Ayer 18:00 · Sistema</div>
+            </div>
+            <button class="alert-card-dismiss" onclick="dismissAlert('alert-4')" title="Descartar">✕</button>
+          </div>
+        </div>
+        <div id="alertas-empty" style="display:none;text-align:center;padding:48px;color:var(--texto-dim)">
+          <div style="font-size:48px;margin-bottom:12px">✅</div>
+          <div style="font-family:Rajdhani,sans-serif;font-size:20px;font-weight:600">Sin alertas activas</div>
+          <div style="font-size:13px;margin-top:6px">Todo está en orden en la sede</div>
+        </div>
+      </div>
+
+      <!-- ZONAS -->
+      <div id="cel-zonas" class="tab-panel">
+        <div class="section-heading">Mapa de Zonas</div>
+        <div class="info-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-family:Rajdhani,sans-serif;font-size:16px;font-weight:600">Planta Principal — Sede Fontibón</div>
+            <div style="display:flex;gap:14px;font-size:12px"><span style="color:var(--verde)">● Libre</span><span style="color:#ff8888">● Ocupado</span><span style="color:var(--acento)">● Mantenimiento</span></div>
+          </div>
+          <div class="mapa-grid">
+            <div class="mapa-zona libre" onclick="toast('Aula 101 — Libre, sin actividad')"><span class="mapa-zona-icon">🏫</span><div class="mapa-zona-label">Aula 101</div></div>
+            <div class="mapa-zona ocupado" onclick="toast('Aula 102 — Ocupada: 28 aprendices','warn')"><span class="mapa-zona-icon">🏫</span><div class="mapa-zona-label">Aula 102</div></div>
+            <div class="mapa-zona ocupado" onclick="toast('Aula 103 — Ocupada: 32 aprendices','warn')"><span class="mapa-zona-icon">🏫</span><div class="mapa-zona-label">Aula 103</div></div>
+            <div class="mapa-zona libre" onclick="toast('Sala de Sistemas — Libre')"><span class="mapa-zona-icon">🖥️</span><div class="mapa-zona-label">Sala Sistemas</div></div>
+            <div class="mapa-zona mantenimiento" onclick="toast('Baños — En mantenimiento hasta 11:00','warn')"><span class="mapa-zona-icon">🔧</span><div class="mapa-zona-label">Baños</div></div>
+            <div class="mapa-zona libre" onclick="toast('Biblioteca — Libre, 3 personas')"><span class="mapa-zona-icon">📚</span><div class="mapa-zona-label">Biblioteca</div></div>
+            <div class="mapa-zona ocupado" onclick="toast('Cafetería — Ocupada: alta afluencia','warn')"><span class="mapa-zona-icon">🍽️</span><div class="mapa-zona-label">Cafetería</div></div>
+            <div class="mapa-zona libre" onclick="toast('Polideportivo — Libre')"><span class="mapa-zona-icon">🏋️</span><div class="mapa-zona-label">Polideportivo</div></div>
+            <div class="mapa-zona libre" onclick="toast('Zona Verde — Libre, 5 personas')"><span class="mapa-zona-icon">🌿</span><div class="mapa-zona-label">Zona Verde</div></div>
+            <div class="mapa-zona ocupado" onclick="toast('Parqueadero — 14 vehículos','warn')"><span class="mapa-zona-icon">🚗</span><div class="mapa-zona-label">Parqueadero</div></div>
+            <div class="mapa-zona libre" onclick="toast('Entrada Principal — Operativa')"><span class="mapa-zona-icon">🚪</span><div class="mapa-zona-label">Entrada Ppal.</div></div>
+            <div class="mapa-zona libre" onclick="toast('Rectoría — Libre')"><span class="mapa-zona-icon">🏢</span><div class="mapa-zona-label">Rectoría</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERFIL CELADOR -->
+      <div id="cel-perfil" class="tab-panel">
+        <div class="section-heading">Mi Perfil</div>
+        <div class="profile-big-card">
+          <div class="profile-av-big">👮<div class="profile-av-edit" onclick="toast('Cambiar foto de perfil','info')">✏️</div></div>
+          <div>
+            <div class="profile-name">Carlos Mendoza</div>
+            <div class="profile-role-tag">🛡️ Celador — Turno Mañana</div>
+            <div style="font-size:13px;color:var(--texto-dim);margin-top:6px">SENA Regional Bogotá — Sede Fontibón</div>
+          </div>
+          <button class="btn-accion" style="margin-left:auto" onclick="editarPerfil()">✏️ Editar perfil</button>
+        </div>
+        <div class="profile-info-grid">
+          <div class="profile-info-item"><div class="profile-info-lbl">Documento</div><div class="profile-info-val">C.C. 10 234 567</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Correo</div><div class="profile-info-val">c.mendoza@sena.edu.co</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Teléfono</div><div class="profile-info-val">+57 301 234 5678</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Turno</div><div class="profile-info-val">Lunes a Viernes — 06:00 a 14:00</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Ingresó a la sede</div><div class="profile-info-val">06:05 AM hoy</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Estado</div><div class="profile-info-val" style="color:var(--verde)">● Activo</div></div>
+        </div>
+      </div>
+
+      <!-- CONFIG CELADOR -->
+      <div id="cel-config" class="tab-panel">
+        <div class="section-heading">Configuración</div>
+        <div class="config-section">
+          <div class="config-section-title">🔔 Notificaciones</div>
+          <div class="config-row"><div><div class="config-row-label">Alertas de acceso denegado</div><div class="config-row-desc">Notificación inmediata al detectar acceso no autorizado</div></div><label class="toggle-switch"><input type="checkbox" checked onchange="toast(this.checked?'Alertas activadas ✓':'Alertas desactivadas')"/><span class="toggle-track"></span></label></div>
+
+        </div>
+        <div class="config-section">
+          <div class="config-section-title">🔐 Seguridad</div>
+          
+          <div style="margin-top:14px"><button class="btn-accion" onclick="toast('Se enviará un correo para cambiar la contraseña','info')">🔑 Cambiar contraseña</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════ ADMIN ════ -->
+<div id="admin" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">SENA<span>.</span>Sentinel</div>
+      <div class="sidebar-role">⚙️ Administrador</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">👩‍💼</div>
+      <div><div class="user-info-name">Marta López</div><div class="user-info-status">● En línea</div></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Gestión</div>
+        <div class="nav-item active" onclick="showTab('adm','adm-inicio',this)"><span class="nav-icon">🏠</span>Dashboard</div>
+        <div class="nav-item" onclick="showTab('adm','adm-personas',this)"><span class="nav-icon">👥</span>Personas activas <span class="badge" id="adm-personas-badge">12</span></div>
+        <div class="nav-item" onclick="showTab('adm','adm-usuarios',this)"><span class="nav-icon">🗂️</span>Usuarios <span class="badge">248</span></div>
+        <div class="nav-item" onclick="showTab('adm','adm-instructores',this)"><span class="nav-icon">📚</span>Instructores</div>
+        <div class="nav-item" onclick="showTab('adm','adm-cursos',this)"><span class="nav-icon">🎓</span>Programas</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Operación</div>
+
+        <div class="nav-item" onclick="showTab('adm','adm-reportes',this)"><span class="nav-icon">📊</span>Reportes</div>
+        <div class="nav-item" onclick="showTab('adm','adm-alertas',this)"><span class="nav-icon">🔔</span>Alertas <span class="badge rojo">3</span></div>
+        <div class="nav-item" onclick="showTab('adm','adm-config',this)"><span class="nav-icon">🔧</span>Configuración</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Mi cuenta</div>
+        <div class="nav-item" onclick="showTab('adm','adm-perfil',this)"><span class="nav-icon">👤</span>Mi Perfil</div>
+      </div>
+    </div>
+    <div class="sidebar-footer"><button class="btn-logout" onclick="logout()">🔓 Cerrar Sesión</button></div>
+  </div>
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="page-title" id="adm-page-title">Dashboard Administrativo</div>
+      <div class="top-actions">
+        <div class="top-clock" id="adm-clock">--:--:--</div>
+        <div class="top-icon-btn">🔔<div class="notif-dot"></div></div>
+      </div>
+    </div>
+    <div class="content-area">
+
+      <!-- DASHBOARD ADMIN -->
+      <div id="adm-inicio" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-icon">🎓</div><div class="stat-card-value">248</div><div class="stat-card-label">Aprendices activos</div><div class="stat-card-change">↑ 12 este mes</div></div>
+          <div class="stat-card"><div class="stat-card-icon">📚</div><div class="stat-card-value">34</div><div class="stat-card-label">Instructores</div></div>
+          <div class="stat-card"><div class="stat-card-icon">🏫</div><div class="stat-card-value">12</div><div class="stat-card-label">Aulas activas</div></div>
+          <div class="stat-card"><div class="stat-card-icon">📈</div><div class="stat-card-value">91%</div><div class="stat-card-label">Asistencia promedio</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="table-card" style="padding:22px">
+            <div class="table-card-title" style="margin-bottom:16px">Ingresos por día — esta semana</div>
+            <div class="bar-chart">
+              <div class="bar-row"><span class="bar-label">Lun</span><div class="bar-track"><div class="bar-fill" style="width:82%"><span class="bar-val">82</span></div></div></div>
+              <div class="bar-row"><span class="bar-label">Mar</span><div class="bar-track"><div class="bar-fill" style="width:95%"><span class="bar-val">95</span></div></div></div>
+              <div class="bar-row"><span class="bar-label">Mié</span><div class="bar-track"><div class="bar-fill" style="width:88%"><span class="bar-val">88</span></div></div></div>
+              <div class="bar-row"><span class="bar-label">Jue</span><div class="bar-track"><div class="bar-fill" style="width:91%"><span class="bar-val">91</span></div></div></div>
+              <div class="bar-row"><span class="bar-label">Hoy</span><div class="bar-track"><div class="bar-fill" style="width:55%"><span class="bar-val">55</span></div></div></div>
+            </div>
+          </div>
+          <div class="table-card" style="padding:22px">
+            <div class="table-card-title" style="margin-bottom:16px">Asistencia por programa</div>
+            <div class="bar-chart">
+              <div class="bar-row"><span class="bar-label" style="width:68px;font-size:10px">Tecnología</span><div class="bar-track"><div class="bar-fill" style="width:93%"><span class="bar-val">93%</span></div></div></div>
+              <div class="bar-row"><span class="bar-label" style="width:68px;font-size:10px">Adm. Emp.</span><div class="bar-track"><div class="bar-fill" style="width:88%"><span class="bar-val">88%</span></div></div></div>
+              <div class="bar-row"><span class="bar-label" style="width:68px;font-size:10px">Salud Ocup.</span><div class="bar-track"><div class="bar-fill" style="width:79%"><span class="bar-val">79%</span></div></div></div>
+              <div class="bar-row"><span class="bar-label" style="width:68px;font-size:10px">Diseño Grá.</span><div class="bar-track"><div class="bar-fill" style="width:85%"><span class="bar-val">85%</span></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="table-card">
+            <div class="table-card-header"><div class="table-card-title">Horas pico de ingreso</div></div>
+            <div style="padding:20px">
+              <div class="bar-chart">
+                <div class="bar-row"><span class="bar-label">06:00</span><div class="bar-track"><div class="bar-fill" style="width:30%"><span class="bar-val">30</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">07:00</span><div class="bar-track"><div class="bar-fill" style="width:90%"><span class="bar-val">90</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">08:00</span><div class="bar-track"><div class="bar-fill" style="width:65%"><span class="bar-val">65</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">14:00</span><div class="bar-track"><div class="bar-fill" style="width:75%"><span class="bar-val">75</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">18:00</span><div class="bar-track"><div class="bar-fill" style="width:40%"><span class="bar-val">40</span></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-card-header"><div class="table-card-title">Actividad reciente</div></div>
+            <div class="activity-list">
+              <div class="activity-item"><div class="activity-dot verde"></div><div class="activity-text">Nuevo instructor registrado: Pedro Gómez</div><div class="activity-time">Hoy</div></div>
+              <div class="activity-item"><div class="activity-dot rojo"></div><div class="activity-text">Alerta fraude — Puerta Norte</div><div class="activity-time">Hoy</div></div>
+              <div class="activity-item"><div class="activity-dot azul"></div><div class="activity-text">Horario actualizado — Tecnología en Software</div><div class="activity-time">Ayer</div></div>
+              <div class="activity-item"><div class="activity-dot amarillo"></div><div class="activity-text">Aula 103 marcada para mantenimiento</div><div class="activity-time">Lun.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERSONAS ACTIVAS ADMIN -->
+      <div id="adm-personas" class="tab-panel">
+        <div class="section-heading">Personas Activas en la Sede</div>
+        <div class="live-badge"><span class="live-dot"></span> EN VIVO — <span id="adm-live-count">12</span> personas dentro</div>
+        <div class="persona-grid" id="adm-persona-grid"></div>
+      </div>
+
+      <!-- USUARIOS -->
+      <div id="adm-usuarios" class="tab-panel">
+        <div class="section-heading">Gestión de Usuarios</div>
+        <div class="hist-filter">
+          <input type="text" placeholder="Buscar usuario..." style="width:220px" oninput="toast('Buscando...','info')"/>
+          <select><option>Todos los roles</option><option>Aprendiz</option><option>Instructor</option><option>Administrativo</option></select>
+          <select><option>Todos los estados</option><option>Activo</option><option>Inactivo</option><option>Suspendido</option></select>
+          <button class="btn-accion" onclick="toast('Nuevo usuario: abriendo formulario','info')">+ Agregar</button>
+        </div>
+        <div class="table-card">
+          <table><thead><tr><th>Nombre</th><th>Documento</th><th>Programa</th><th>Ficha</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            <tr><td>Luis Alberto Herrera</td><td>1023456789</td><td>Tec. Software</td><td>2758640</td><td><span class="status-pill verde">Activo</span></td><td style="display:flex;gap:6px;padding:10px 22px"><button class="btn-accion" onclick="toast('Editando usuario: Luis Herrera','info')">Editar</button><button class="btn-accion rojo" onclick="toast('Usuario suspendido temporalmente','warn')">Suspender</button></td></tr>
+            <tr><td>Valentina Rueda</td><td>1098765432</td><td>Diseño Gráfico</td><td>2758641</td><td><span class="status-pill verde">Activo</span></td><td style="display:flex;gap:6px;padding:10px 22px"><button class="btn-accion" onclick="toast('Editando usuario: Valentina Rueda','info')">Editar</button><button class="btn-accion rojo" onclick="toast('Usuario suspendido','warn')">Suspender</button></td></tr>
+            <tr><td>Camilo Rodríguez</td><td>1012398765</td><td>Adm. Empresas</td><td>2758642</td><td><span class="status-pill rojo">Inactivo</span></td><td style="display:flex;gap:6px;padding:10px 22px"><button class="btn-accion" onclick="toast('Editando usuario: Camilo Rodríguez','info')">Editar</button><button class="btn-accion azul" onclick="toast('Usuario reactivado ✓')">Activar</button></td></tr>
+            <tr><td>Diana Marcela Pinto</td><td>1056789012</td><td>Salud Ocupacional</td><td>2758643</td><td><span class="status-pill verde">Activo</span></td><td style="display:flex;gap:6px;padding:10px 22px"><button class="btn-accion" onclick="toast('Editando usuario: Diana Pinto','info')">Editar</button><button class="btn-accion rojo" onclick="toast('Usuario suspendido','warn')">Suspender</button></td></tr>
+            <tr><td>Andrés Felipe Torres</td><td>1087654321</td><td>Tec. Software</td><td>2758644</td><td><span class="status-pill amarillo">Suspendido</span></td><td style="display:flex;gap:6px;padding:10px 22px"><button class="btn-accion" onclick="toast('Editando usuario: Andrés Torres','info')">Editar</button><button class="btn-accion azul" onclick="toast('Usuario reactivado ✓')">Activar</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- INSTRUCTORES -->
+      <div id="adm-instructores" class="tab-panel">
+        <div class="section-heading">Instructores</div>
+        <div class="table-card">
+          <div class="table-card-header"><div class="table-card-title">Planta de instructores</div><button class="btn-accion" onclick="toast('Formulario de nuevo instructor','info')">+ Agregar</button></div>
+          <table><thead><tr><th>Nombre</th><th>Especialidad</th><th>Ficha(s)</th><th>Horas/sem</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td>Ana García Morales</td><td>Tecnología en Software</td><td>2758640, 2758641</td><td>40</td><td><span class="status-pill verde">Activo</span></td><td><button class="btn-accion" onclick="toast('Perfil de Ana García','info')">Ver perfil</button></td></tr>
+            <tr><td>Pedro Gómez López</td><td>Diseño Gráfico</td><td>2758642</td><td>32</td><td><span class="status-pill verde">Activo</span></td><td><button class="btn-accion" onclick="toast('Perfil de Pedro Gómez','info')">Ver perfil</button></td></tr>
+            <tr><td>Carolina Jiménez</td><td>Salud Ocupacional</td><td>2758643</td><td>40</td><td><span class="status-pill verde">Activo</span></td><td><button class="btn-accion" onclick="toast('Perfil de Carolina Jiménez','info')">Ver perfil</button></td></tr>
+            <tr><td>Roberto Vargas</td><td>Adm. Empresas</td><td>2758644</td><td>24</td><td><span class="status-pill amarillo">Licencia</span></td><td><button class="btn-accion" onclick="toast('Perfil de Roberto Vargas','info')">Ver perfil</button></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- PROGRAMAS -->
+      <div id="adm-cursos" class="tab-panel">
+        <div class="section-heading">Programas de Formación</div>
+        <div class="table-card">
+          <div class="table-card-header"><div class="table-card-title">Programas vigentes</div><button class="btn-accion" onclick="toast('Formulario nuevo programa','info')">+ Nuevo programa</button></div>
+          <table><thead><tr><th>Programa</th><th>Nivel</th><th>Duración</th><th>Fichas</th><th>Aprendices</th><th>Asistencia</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>Tecnología en Software</td><td>Tecnólogo</td><td>24 meses</td><td>3</td><td>68</td><td><span style="color:var(--verde)">93%</span></td><td><span class="status-pill verde">Activo</span></td></tr>
+            <tr><td>Administración Empresas</td><td>Tecnólogo</td><td>24 meses</td><td>2</td><td>54</td><td><span style="color:var(--verde)">88%</span></td><td><span class="status-pill verde">Activo</span></td></tr>
+            <tr><td>Salud Ocupacional</td><td>Tecnólogo</td><td>20 meses</td><td>2</td><td>42</td><td><span style="color:var(--acento)">79%</span></td><td><span class="status-pill verde">Activo</span></td></tr>
+            <tr><td>Diseño Gráfico</td><td>Técnico</td><td>12 meses</td><td>1</td><td>38</td><td><span style="color:var(--verde)">85%</span></td><td><span class="status-pill verde">Activo</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+
+
+      <!-- REPORTES -->
+      <div id="adm-reportes" class="tab-panel">
+        <div class="section-heading">Reportes y Estadísticas</div>
+        <div class="grid-2">
+          <div class="info-card">
+            <div class="info-card-title">📊 Generar Reporte</div>
+            <div class="form-field" style="margin-bottom:12px"><label>Tipo de reporte</label>
+              <select id="rep-tipo"><option>Asistencia mensual</option><option>Desempeño aprendices</option><option>Ocupación de aulas</option><option>Incidentes de seguridad</option><option>Ingresos y salidas</option></select>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label>Desde</label><input type="date" id="rep-desde"/></div>
+              <div class="form-field"><label>Hasta</label><input type="date" id="rep-hasta"/></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+              <button class="btn-accion" onclick="genReport('PDF')">📥 PDF</button>
+              <button class="btn-accion azul" onclick="genReport('Excel')">📊 Excel</button>
+              <button class="btn-accion" style="background:rgba(255,215,0,.1);border-color:rgba(255,215,0,.3);color:var(--acento)" onclick="genReport('vista previa')">👁️ Vista previa</button>
+            </div>
+          </div>
+          <div class="info-card">
+            <div class="info-card-title">📁 Reportes Recientes</div>
+            <div class="activity-list">
+              <div class="activity-item" style="padding:10px 0"><div class="activity-dot azul"></div><div class="activity-text">Asistencia — Abril 2026</div><div class="activity-time"><button class="btn-accion" style="padding:4px 10px" onclick="toast('Descargando reporte Abril 2026...','info')">Descargar</button></div></div>
+              <div class="activity-item" style="padding:10px 0"><div class="activity-dot azul"></div><div class="activity-text">Ocupación aulas — Q1 2026</div><div class="activity-time"><button class="btn-accion" style="padding:4px 10px" onclick="toast('Descargando reporte Q1...','info')">Descargar</button></div></div>
+              <div class="activity-item" style="padding:10px 0"><div class="activity-dot rojo"></div><div class="activity-text">Incidentes seguridad — Marzo 2026</div><div class="activity-time"><button class="btn-accion" style="padding:4px 10px" onclick="toast('Descargando reporte seguridad...','info')">Descargar</button></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="table-card" style="padding:22px">
+          <div class="table-card-title" style="margin-bottom:18px">Asistencia semanal — Comparativa por programa</div>
+          <div class="bar-chart">
+            <div class="bar-row"><span class="bar-label" style="width:76px;font-size:10px">Tec. Software</span><div class="bar-track"><div class="bar-fill" style="width:93%"><span class="bar-val">93%</span></div></div></div>
+            <div class="bar-row"><span class="bar-label" style="width:76px;font-size:10px">Adm. Emp.</span><div class="bar-track"><div class="bar-fill" style="width:88%"><span class="bar-val">88%</span></div></div></div>
+            <div class="bar-row"><span class="bar-label" style="width:76px;font-size:10px">Salud Ocup.</span><div class="bar-track"><div class="bar-fill" style="width:79%"><span class="bar-val">79%</span></div></div></div>
+            <div class="bar-row"><span class="bar-label" style="width:76px;font-size:10px">Diseño Grá.</span><div class="bar-track"><div class="bar-fill" style="width:85%"><span class="bar-val">85%</span></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERTAS ADMIN -->
+      <div id="adm-alertas" class="tab-panel">
+        <div class="section-heading">Centro de Alertas — Admin</div>
+        <div id="adm-alertas-list">
+          <div class="alert-card critical" id="adm-alert-1">
+            <span class="alert-card-icon">🚨</span>
+            <div class="alert-card-body">
+              <div class="alert-card-title">Intento de suplantación detectado</div>
+              <div class="alert-card-desc">Documento cédula 1023456789 usado 2 veces simultáneamente en puertas distintas.</div>
+              <div class="alert-card-meta">⏱ Hace 5 min · Sistema automático</div>
+            </div>
+            <button class="alert-card-dismiss" onclick="dismissAdmAlert('adm-alert-1')">✕</button>
+          </div>
+          <div class="alert-card warning" id="adm-alert-2">
+            <span class="alert-card-icon">👤</span>
+            <div class="alert-card-body">
+              <div class="alert-card-title">Persona no autorizada</div>
+              <div class="alert-card-desc">Individuo sin registro intentó ingresar por Puerta Norte en tres ocasiones.</div>
+              <div class="alert-card-meta">⏱ Hace 35 min · Puerta Norte</div>
+            </div>
+            <button class="alert-card-dismiss" onclick="dismissAdmAlert('adm-alert-2')">✕</button>
+          </div>
+          <div class="alert-card warning" id="adm-alert-3">
+            <span class="alert-card-icon">📄</span>
+            <div class="alert-card-body">
+              <div class="alert-card-title">Documento duplicado</div>
+              <div class="alert-card-desc">Ficha 2758644 tiene dos aprendices con el mismo número de documento registrado.</div>
+              <div class="alert-card-meta">⏱ Hace 2 h · Sistema</div>
+            </div>
+            <button class="alert-card-dismiss" onclick="dismissAdmAlert('adm-alert-3')">✕</button>
+          </div>
+        </div>
+        <div id="adm-alertas-empty" style="display:none;text-align:center;padding:48px;color:var(--texto-dim)">
+          <div style="font-size:48px;margin-bottom:12px">✅</div>
+          <div style="font-family:Rajdhani,sans-serif;font-size:20px">Sin alertas activas</div>
+        </div>
+      </div>
+
+      <!-- CONFIG ADMIN -->
+      <div id="adm-config" class="tab-panel">
+        <div class="section-heading">Configuración del Sistema</div>
+        <div class="config-section">
+          <div class="config-section-title">🏫 Datos de la sede</div>
+          <div class="form-row">
+            <div class="form-field"><label>Nombre de la sede</label><input type="text" value="SENA Regional Bogotá — Sede Fontibón"/></div>
+            <div class="form-field"><label>Código de sede</label><input type="text" value="BOG-FON-001"/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-field"><label>Dirección</label><input type="text" value="Cra 100 No 17A-71, Fontibón"/></div>
+            <div class="form-field"><label>Teléfono</label><input type="text" value="(601) 546-1500"/></div>
+          </div>
+          <button class="btn-accion" onclick="toast('Datos de sede guardados ✓')">💾 Guardar cambios</button>
+        </div>
+        <div class="config-section">
+          <div class="config-section-title">🔐 Seguridad del Sistema</div>
+          <div class="config-row"><div><div class="config-row-label">Detección automática de fraude</div><div class="config-row-desc">Alerta automática por documentos duplicados o accesos múltiples</div></div><label class="toggle-switch"><input type="checkbox" checked onchange="toast(this.checked?'Detección activada ✓':'Detección desactivada','warn')"/><span class="toggle-track"></span></label></div>
+          
+        </div>
+      </div>
+
+      <!-- PERFIL ADMIN -->
+      <div id="adm-perfil" class="tab-panel">
+        <div class="section-heading">Mi Perfil</div>
+        <div class="profile-big-card">
+          <div class="profile-av-big">👩‍💼<div class="profile-av-edit" onclick="toast('Cambiar foto de perfil','info')">✏️</div></div>
+          <div><div class="profile-name">Marta López</div><div class="profile-role-tag">⚙️ Administrador de Sede</div><div style="font-size:13px;color:var(--texto-dim);margin-top:6px">SENA Regional Bogotá — Sede Fontibón</div></div>
+          <button class="btn-accion" style="margin-left:auto" onclick="editarPerfil()">✏️ Editar perfil</button>
+        </div>
+        <div class="profile-info-grid">
+          <div class="profile-info-item"><div class="profile-info-lbl">Documento</div><div class="profile-info-val">C.C. 52 100 200</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Correo</div><div class="profile-info-val">m.lopez@sena.edu.co</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Teléfono</div><div class="profile-info-val">+57 312 456 7890</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Cargo</div><div class="profile-info-val">Coordinadora Académica</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Permisos</div><div class="profile-info-val" style="color:var(--verde)">Acceso total</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Estado</div><div class="profile-info-val" style="color:var(--verde)">● Activo</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════ INSTRUCTOR ════ -->
+<div id="instructor" class="screen">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">SENA<span>.</span>Sentinel</div>
+      <div class="sidebar-role">📚 Instructor</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">👩‍🏫</div>
+      <div><div class="user-info-name">Ana García</div><div class="user-info-status">● En línea</div></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Mi espacio</div>
+        <div class="nav-item active" onclick="showTab('ins','ins-inicio',this)"><span class="nav-icon">🏠</span>Inicio</div>
+        <div class="nav-item" onclick="showTab('ins','ins-qr',this)"><span class="nav-icon">📱</span>Escanear QR</div>
+        <div class="nav-item" onclick="showTab('ins','ins-fichas',this)"><span class="nav-icon">📋</span>Mis Fichas <span class="badge">2</span></div>
+        <div class="nav-item" onclick="showTab('ins','ins-asistencia',this)"><span class="nav-icon">✅</span>Asistencia</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Seguimiento</div>
+        
+        <div class="nav-item" onclick="showTab('ins','ins-reportes',this)"><span class="nav-icon">📊</span>Mis Reportes</div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Mi cuenta</div>
+        <div class="nav-item" onclick="showTab('ins','ins-perfil',this)"><span class="nav-icon">👤</span>Mi Perfil</div>
+        <div class="nav-item" onclick="showTab('ins','ins-config',this)"><span class="nav-icon">⚙️</span>Configuración</div>
+      </div>
+    </div>
+    <div class="sidebar-footer"><button class="btn-logout" onclick="logout()">🔓 Cerrar Sesión</button></div>
+  </div>
+  <div class="main-content">
+    <div class="top-bar">
+      <div class="page-title" id="ins-page-title">Panel de Instructor</div>
+      <div class="top-actions">
+        <div class="top-clock" id="ins-clock">--:--:--</div>
+        <div class="top-icon-btn">🔔</div>
+      </div>
+    </div>
+    <div class="content-area">
+
+      <!-- INICIO INSTRUCTOR -->
+      <div id="ins-inicio" class="tab-panel active">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-icon">📋</div><div class="stat-card-value">2</div><div class="stat-card-label">Fichas activas</div></div>
+          <div class="stat-card"><div class="stat-card-icon">👥</div><div class="stat-card-value">68</div><div class="stat-card-label">Aprendices</div></div>
+          <div class="stat-card"><div class="stat-card-icon">✅</div><div class="stat-card-value">91%</div><div class="stat-card-label">Asistencia prom.</div></div>
+          <div class="stat-card"><div class="stat-card-icon">⏰</div><div class="stat-card-value">40</div><div class="stat-card-label">Horas semanales</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="table-card">
+            <div class="table-card-header"><div class="table-card-title">Clase de hoy</div></div>
+            <div style="padding:18px">
+              <div style="font-size:12px;color:var(--texto-dim);margin-bottom:14px">Viernes 22 de mayo, 2026</div>
+              <div style="background:rgba(57,181,74,.08);border:1px solid rgba(57,181,74,.2);border-radius:10px;padding:14px;margin-bottom:10px;">
+                <div style="font-family:Rajdhani,sans-serif;font-size:15px;font-weight:600;color:var(--verde)">Base de Datos — Ficha 2758640</div>
+                <div style="font-size:12px;color:var(--texto-dim);margin-top:3px">07:00 – 10:00 · Aula 102</div>
+                <div style="margin-top:10px;display:flex;gap:8px">
+                  <button class="btn-accion" onclick="showTab('ins','ins-asistencia',null);toast('Módulo de asistencia abierto')">📋 Pasar asistencia</button>
+                  <button class="btn-accion azul" onclick="openQR()">📱 QR</button>
+                </div>
+              </div>
+              <div style="background:rgba(57,181,74,.05);border:1px solid rgba(57,181,74,.1);border-radius:10px;padding:14px;">
+                <div style="font-family:Rajdhani,sans-serif;font-size:15px;font-weight:600;">Proyecto Final — Ficha 2758640</div>
+                <div style="font-size:12px;color:var(--texto-dim);margin-top:3px">14:00 – 18:00 · Aula 103</div>
+              </div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-card-header"><div class="table-card-title">Estado asistencia semanal</div></div>
+            <div style="padding:18px">
+              <div class="bar-chart">
+                <div class="bar-row"><span class="bar-label">Lun</span><div class="bar-track"><div class="bar-fill" style="width:94%"><span class="bar-val">94%</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">Mar</span><div class="bar-track"><div class="bar-fill" style="width:91%"><span class="bar-val">91%</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">Mié</span><div class="bar-track"><div class="bar-fill" style="width:88%"><span class="bar-val">88%</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">Jue</span><div class="bar-track"><div class="bar-fill" style="width:96%"><span class="bar-val">96%</span></div></div></div>
+                <div class="bar-row"><span class="bar-label">Hoy</span><div class="bar-track"><div class="bar-fill" style="width:0%"><span class="bar-val">—</span></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-card-header"><div class="table-card-title">Alertas de aprendices</div></div>
+          <div class="activity-list">
+            <div class="activity-item"><div class="activity-dot rojo"></div><div class="activity-text">Andrés Torres — 3 inasistencias sin excusa</div><div class="activity-time">Hoy</div></div>
+            <div class="activity-item"><div class="activity-dot amarillo"></div><div class="activity-text">Camilo Rodríguez — Nota baja en parcial (2.5)</div><div class="activity-time">Lun.</div></div>
+            <div class="activity-item"><div class="activity-dot verde"></div><div class="activity-text">Valentina Rueda — Proyecto entregado con calificación 4.5</div><div class="activity-time">Vie.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR INSTRUCTOR -->
+      <div id="ins-qr" class="tab-panel">
+        <div class="section-heading">Escanear QR — Asistencia</div>
+        <div class="qr-panel-trigger" onclick="openQR()">
+          <span class="qr-panel-icon">📷</span>
+          <div class="qr-panel-text">Registrar Asistencia por QR</div>
+          <div class="qr-panel-sub">Cada aprendiz presenta su código QR al iniciar clase</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">✅ Registros QR de hoy</div>
+          <table><thead><tr><th>Aprendiz</th><th>Ficha</th><th>Hora</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr><td>Luis Herrera</td><td>2758640</td><td>06:58</td><td><span class="status-pill verde">Presente</span></td></tr>
+            <tr><td>Valentina Rueda</td><td>2758640</td><td>07:02</td><td><span class="status-pill verde">Presente</span></td></tr>
+            <tr><td>Diana Pinto</td><td>2758640</td><td>07:05</td><td><span class="status-pill verde">Presente</span></td></tr>
+            <tr><td>Andrés Torres</td><td>2758640</td><td>—</td><td><span class="status-pill rojo">Ausente</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- FICHAS -->
+      <div id="ins-fichas" class="tab-panel">
+        <div class="section-heading">Mis Fichas</div>
+        <div class="grid-2">
+          <div class="info-card">
+            <div class="info-card-title">📋 Ficha 2758640 — Semestre 3</div>
+            <div style="font-size:13px;color:var(--texto-dim);margin-bottom:12px">Tecnología en Software</div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;">
+              <div>👥 Aprendices: <strong>32</strong></div>
+              <div>📅 Inicio: <strong>Ene. 2025</strong></div>
+              <div>✅ Asistencia: <strong style="color:var(--verde)">93%</strong></div>
+            </div>
+            <div style="margin-top:14px"><div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div><div style="font-size:11px;color:var(--texto-dim);margin-top:4px">60% del programa completado</div></div>
+            <button class="btn-accion" style="margin-top:14px" onclick="showTab('ins','ins-asistencia',null);toast('Asistencia Ficha 2758640')">Ver asistencia</button>
+          </div>
+          <div class="info-card">
+            <div class="info-card-title">📋 Ficha 2758641 — Semestre 1</div>
+            <div style="font-size:13px;color:var(--texto-dim);margin-bottom:12px">Tecnología en Software</div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;">
+              <div>👥 Aprendices: <strong>36</strong></div>
+              <div>📅 Inicio: <strong>Ene. 2026</strong></div>
+              <div>✅ Asistencia: <strong style="color:var(--verde)">88%</strong></div>
+            </div>
+            <div style="margin-top:14px"><div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div><div style="font-size:11px;color:var(--texto-dim);margin-top:4px">20% del programa completado</div></div>
+            <button class="btn-accion" style="margin-top:14px" onclick="showTab('ins','ins-asistencia',null);toast('Asistencia Ficha 2758641')">Ver asistencia</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASISTENCIA -->
+      <div id="ins-asistencia" class="tab-panel">
+        <div class="section-heading">Registro de Asistencia</div>
+        <div class="info-card">
+          <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap;">
+            <select style="background:var(--gris-medio);border:1px solid rgba(57,181,74,.2);border-radius:8px;padding:10px 13px;color:var(--texto);font-size:13px;outline:none;"><option>Ficha 2758640 — Base de Datos</option><option>Ficha 2758641 — Programación</option></select>
+            <input type="date" style="background:var(--gris-medio);border:1px solid rgba(57,181,74,.2);border-radius:8px;padding:10px 13px;color:var(--texto);font-size:13px;outline:none;"/>
+            <button class="btn-accion azul" onclick="openQR()">📱 QR rápido</button>
+          </div>
+          <table><thead><tr><th>Aprendiz</th><th>Documento</th><th>Estado</th><th>Observación</th></tr></thead>
+          <tbody>
+            <tr><td>Luis Alberto Herrera</td><td>1023456789</td><td><select class="asist-sel" style="background:var(--gris-medio);border:1px solid rgba(57,181,74,.2);border-radius:6px;padding:6px;color:var(--texto);font-size:12px;"><option>✅ Presente</option><option>❌ Ausente</option><option>⚠️ Tardanza</option></select></td><td><input type="text" placeholder="—" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(57,181,74,.15);color:var(--texto);font-size:12px;outline:none;padding:4px 0;"/></td></tr>
+            <tr><td>Valentina Rueda</td><td>1098765432</td><td><select class="asist-sel" style="background:var(--gris-medio);border:1px solid rgba(57,181,74,.2);border-radius:6px;padding:6px;color:var(--texto);font-size:12px;"><option>✅ Presente</option><option>❌ Ausente</option><option>⚠️ Tardanza</option></select></td><td><input type="text" placeholder="—" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(57,181,74,.15);color:var(--texto);font-size:12px;outline:none;padding:4px 0;"/></td></tr>
+            <tr><td>Andrés Felipe Torres</td><td>1087654321</td><td><select class="asist-sel" style="background:var(--gris-medio);border:1px solid rgba(57,181,74,.2);border-radius:6px;padding:6px;color:var(--texto);font-size:12px;"><option>✅ Presente</option><option selected>❌ Ausente</option><option>⚠️ Tardanza</option></select></td><td><input type="text" placeholder="Sin excusa" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(57,181,74,.15);color:var(--texto);font-size:12px;outline:none;padding:4px 0;"/></td></tr>
+            <tr><td>Diana Marcela Pinto</td><td>1056789012</td><td><select class="asist-sel" style="background:var(--gris-medio);border:1px solid rgba(57,181,74,.2);border-radius:6px;padding:6px;color:var(--texto);font-size:12px;"><option>✅ Presente</option><option>❌ Ausente</option><option>⚠️ Tardanza</option></select></td><td><input type="text" placeholder="—" style="width:100%;background:transparent;border:none;border-bottom:1px solid rgba(57,181,74,.15);color:var(--texto);font-size:12px;outline:none;padding:4px 0;"/></td></tr>
+          </tbody></table>
+          <div style="padding:14px 0 0"><button class="btn-accion" onclick="guardarAsistencia()">💾 Guardar asistencia</button></div>
+        </div>
+      </div>
+
+    
+     
+      
+      <!-- REPORTES INSTRUCTOR -->
+      <div id="ins-reportes" class="tab-panel">
+        <div class="section-heading">Mis Reportes</div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-icon">📅</div><div class="stat-card-value">22</div><div class="stat-card-label">Clases este mes</div></div>
+          <div class="stat-card"><div class="stat-card-icon">✅</div><div class="stat-card-value">91%</div><div class="stat-card-label">Asistencia prom.</div></div>
+          <div class="stat-card"><div class="stat-card-icon">⚠️</div><div class="stat-card-value">4</div><div class="stat-card-label">Aprendices en riesgo</div></div>
+          <div class="stat-card"><div class="stat-card-icon">📝</div><div class="stat-card-value">3</div><div class="stat-card-label">Evals. pendientes</div></div>
+        </div>
+        <div class="table-card" style="padding:22px">
+          <div class="table-card-title" style="margin-bottom:16px">Mi historial de asistencia — últimas 4 semanas</div>
+          <div class="bar-chart">
+            <div class="bar-row"><span class="bar-label">Sem 1</span><div class="bar-track"><div class="bar-fill" style="width:100%"><span class="bar-val">100%</span></div></div></div>
+            <div class="bar-row"><span class="bar-label">Sem 2</span><div class="bar-track"><div class="bar-fill" style="width:95%"><span class="bar-val">95%</span></div></div></div>
+            <div class="bar-row"><span class="bar-label">Sem 3</span><div class="bar-track"><div class="bar-fill" style="width:100%"><span class="bar-val">100%</span></div></div></div>
+            <div class="bar-row"><span class="bar-label">Sem 4</span><div class="bar-track"><div class="bar-fill" style="width:80%"><span class="bar-val">80%</span></div></div></div>
+          </div>
+          <div style="margin-top:20px;display:flex;gap:8px">
+            <button class="btn-accion" onclick="toast('Exportando reporte PDF...','info')">📥 Exportar PDF</button>
+            <button class="btn-accion azul" onclick="toast('Exportando Excel...','info')">📊 Exportar Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERFIL INSTRUCTOR -->
+      <div id="ins-perfil" class="tab-panel">
+        <div class="section-heading">Mi Perfil</div>
+        <div class="profile-big-card">
+          <div class="profile-av-big">👩‍🏫<div class="profile-av-edit" onclick="toast('Cambiar foto de perfil','info')">✏️</div></div>
+          <div><div class="profile-name">Ana García Morales</div><div class="profile-role-tag">📚 Instructora — Tecnología en Software</div><div style="font-size:13px;color:var(--texto-dim);margin-top:6px">SENA Regional Bogotá — Sede Fontibón</div></div>
+          <button class="btn-accion" style="margin-left:auto" onclick="editarPerfil()">✏️ Editar perfil</button>
+        </div>
+        <div class="profile-info-grid">
+          <div class="profile-info-item"><div class="profile-info-lbl">Documento</div><div class="profile-info-val">C.C. 40 123 456</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Correo</div><div class="profile-info-val">a.garcia@sena.edu.co</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Teléfono</div><div class="profile-info-val">+57 315 678 9012</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Especialidad</div><div class="profile-info-val">Ing. de Software</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Fichas</div><div class="profile-info-val">2758640, 2758641</div></div>
+          <div class="profile-info-item"><div class="profile-info-lbl">Estado</div><div class="profile-info-val" style="color:var(--verde)">● Activo</div></div>
+        </div>
+      </div>
+
+      <!-- CONFIG INSTRUCTOR -->
+      <div id="ins-config" class="tab-panel">
+        <div class="section-heading">Configuración</div>
+        <div class="config-section">
+          <div class="config-section-title">🔔 Notificaciones</div>
+          <div class="config-row"><div><div class="config-row-label">Recordatorio de clase</div><div class="config-row-desc">15 minutos antes de cada sesión</div></div><label class="toggle-switch"><input type="checkbox" checked onchange="toast(this.checked?'Recordatorio activado':'Recordatorio desactivado')"/><span class="toggle-track"></span></label></div>
+          <div class="config-row"><div><div class="config-row-label">Alerta de inasistencia</div><div class="config-row-desc">Notificar cuando un aprendiz supere 3 faltas</div></div><label class="toggle-switch"><input type="checkbox" checked/><span class="toggle-track"></span></label></div>
+          <div class="config-row"><div><div class="config-row-label">Resumen semanal</div><div class="config-row-desc">Enviar reporte de asistencia cada viernes</div></div><label class="toggle-switch"><input type="checkbox" onchange="toast(this.checked?'Resumen semanal activado':'desactivado')"/><span class="toggle-track"></span></label></div>
+        </div>
+        <div class="config-section">
+          <div class="config-section-title">🔐 Seguridad</div>
+          <div style="margin-top:4px"><button class="btn-accion" onclick="toast('Se enviará correo para cambiar contraseña','info')">🔑 Cambiar contraseña</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+ 
+<script src="/assents/js/js.js"></script>
+</body>
+</html>
